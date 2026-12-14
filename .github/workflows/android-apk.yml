@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "MikaT9_CloudBuild_Paket.zip"
+      - "MikaT9_Android_Studio_Projekt.zip"
       - ".github/workflows/android-apk.yml"
 permissions:
   contents: read
@@ -21,7 +21,7 @@ jobs:
           gradle-version: "8.9"
       - name: Extract project
         run: |
-          unzip -o MikaT9_CloudBuild_Paket.zip
+          unzip -o MikaT9_Android_Studio_Projekt.zip
           test -f MikaT9/app/build.gradle.kts
       - name: Install Android SDK
         run: |
