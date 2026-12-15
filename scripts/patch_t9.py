@@ -3,7 +3,7 @@ from pathlib import Path
 p = Path("MikaT9/app/src/main/java/de/mika/t9/MikaT9Service.kt")
 s = p.read_text()
 start = s.index("    private fun candidates(): List<String> {")
-end = s.index("\n    private fun refreshSuggestions()", start)
+end = s.index("\\n    private fun refreshSuggestions()", start)
 
 replacement = """    private fun candidates(): List<String> {
         if (digits.isEmpty()) return emptyList()
@@ -27,10 +27,8 @@ replacement = """    private fun candidates(): List<String> {
         ).take(5)
     }
 """
-p.write_text(s[:start] + replacement + s[end:])
+s = s[:start] + replacement + s[end:]
 
-# Insert the edit-distance helper used by tolerant T9 matching.
-marker = "    private fun candidates(): List<String> {"
 helper = """    private fun editDistance(a: String, b: String): Int {
         if (a == b) return 0
         if (a.isEmpty()) return b.length
@@ -53,7 +51,7 @@ helper = """    private fun editDistance(a: String, b: String): Int {
     }
 
 """
-if marker not in s:
-    s = s.replace('start = s.index("    private fun candidates(): List<String> {")', 'start = s.index("    private fun candidates(): List<String> {")')
-s = s.replace(marker, helper + marker, 1)
+marker = "    private fun candidates(): List<String> {"
+if "private fun editDistance(" not in s:
+    s = s.replace(marker, helper + marker, 1)
 p.write_text(s)
