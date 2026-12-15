@@ -3,7 +3,7 @@ from pathlib import Path
 p = Path("MikaT9/app/src/main/java/de/mika/t9/MikaT9Service.kt")
 s = p.read_text()
 start = s.index("    private fun candidates(): List<String> {")
-end = s.index("\\n    private fun refreshSuggestions()", start)
+end = s.index("\n    private fun refreshSuggestions()", start)
 
 replacement = """    private fun candidates(): List<String> {
         if (digits.isEmpty()) return emptyList()
