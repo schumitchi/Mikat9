@@ -119,8 +119,10 @@ p.write_text(s)
 
 # --- MikaT9 compact dark toolbar, emoji picker and dictionary panel ---
 s = p.read_text()
-s = s.replace('    private var qwertzMode = true\n', '    private var qwertzMode = false\n    private var showEmoji = false\n    private var showDictionary = false\n    private var koelschMode = false\n')
+s = s.replace('    private var shift = true\n', '    private var shift = true\n    private var qwertzMode = false\n    private var showEmoji = false\n    private var showDictionary = false\n    private var koelschMode = false\n')
 s = s.replace('setBackgroundColor(Color.rgb(238, 232, 239))', 'setBackgroundColor(Color.rgb(20, 23, 29))')
+s = s.replace('setTextColor(Color.rgb(55, 42, 57))', 'setTextColor(Color.WHITE)')
+s = s.replace('rounded(if (key == "0") 0xFFFFFDFE.toInt() else 0xFFFFFFFF.toInt())', 'rounded(if (key == "0") 0xFF087F8C.toInt() else 0xFF343A46.toInt())')
 s = s.replace('LinearLayout.LayoutParams(-1, dp(40))', 'LinearLayout.LayoutParams(-1, dp(34))', 1)
 toolbar = """        val toolbar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         fun tool(label: String, active: Boolean = false, action: () -> Unit) {
@@ -165,9 +167,19 @@ toolbar = """        val toolbar = LinearLayout(this).apply { orientation = Line
             }
             refreshSuggestions(); return root
         }
+        if (qwertzMode) {
+            val keyRows = listOf("Q W E R T Z U I O P", "A S D F G H J K L", "Y X C V B N M Ä Ö Ü", "⇧ ␣ ⌫ ↵")
+            keyRows.forEach { row ->
+                val line = LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
+                row.split(" ").forEach { key ->
+                    val b=Button(this).apply { text=key; textSize=if (key.length>1) 13f else 17f; isAllCaps=false; setPadding(0,0,0,0); setTextColor(Color.WHITE); background=rounded(0xFF343A46.toInt()); setOnClickListener { when(key) { "⇧" -> shift=!shift; "⌫" -> currentInputConnection?.deleteSurroundingText(1,0); "␣" -> currentInputConnection?.commitText(" ",1); "↵" -> currentInputConnection?.sendKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_ENTER)); else -> currentInputConnection?.commitText(if(shift) key else key.lowercase(),1) }; refreshSuggestions() } }
+                    line.addView(b,LinearLayout.LayoutParams(0,dp(43),1f).apply { setMargins(dp(2),dp(2),dp(2),dp(2)) })
+                }
+                root.addView(line)
+            }
+            refreshSuggestions(); return root
+        }
 """
-print('--- MIKAT9 SOURCE FOR PATCH DIAGNOSTIC ---')
-print(s)
 mode_anchor = '        val mode = Button(this).apply {'
 qwertz_anchor = '        if (qwertzMode) {'
 if mode_anchor in s:
@@ -178,5 +190,9 @@ elif qwertz_anchor in s:
     # The source has a newer toolbar layout; insert before the existing key-layout branch.
     s = s.replace(qwertz_anchor, toolbar + qwertz_anchor, 1)
 else:
-    raise SystemExit('Kein passender Einfügepunkt für die MikaT9-Werkzeugleiste gefunden; Quelldatei bleibt unverändert.')
+    # Current project uses a compact T9 layout without a legacy mode button.
+    rows_anchor = '        val rows = listOf('
+    if rows_anchor not in s:
+        raise SystemExit('T9-Tastenbereich nicht gefunden; Quelldatei bleibt unverändert.')
+    s = s.replace(rows_anchor, toolbar + rows_anchor, 1)
 p.write_text(s)
