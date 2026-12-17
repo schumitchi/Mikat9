@@ -122,21 +122,7 @@ s = p.read_text()
 s = s.replace('    private var qwertzMode = true\n', '    private var qwertzMode = false\n    private var showEmoji = false\n    private var showDictionary = false\n    private var koelschMode = false\n')
 s = s.replace('setBackgroundColor(Color.rgb(238, 232, 239))', 'setBackgroundColor(Color.rgb(20, 23, 29))')
 s = s.replace('LinearLayout.LayoutParams(-1, dp(40))', 'LinearLayout.LayoutParams(-1, dp(34))', 1)
-mode_anchor = '        val mode = Button(this).apply {'
-qwertz_anchor = '        if (qwertzMode) {'
-if mode_anchor in s:
-    start = s.index(mode_anchor)
-    end = s.index(qwertz_anchor, start)
-    s = s[:start] + toolbar + s[end:]
-elif qwertz_anchor in s:
-    # The project source has a newer toolbar layout; insert the MikaT9 toolbar
-    # immediately before the existing QWERTZ/T9 key-layout branch.
-    s = s.replace(qwertz_anchor, toolbar + qwertz_anchor, 1)
-else:
-    raise SystemExit('Kein passender Einfügepunkt für die MikaT9-Werkzeugleiste gefunden; Quelldatei bleibt unverändert.')
-
-# Continue with compact key styling and dictionary/emoji UI adjustments.
-#"""        val toolbar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+toolbar = """        val toolbar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         fun tool(label: String, active: Boolean = false, action: () -> Unit) {
             val b = Button(this).apply {
                 text = label; textSize = 10f; isAllCaps = false; setPadding(dp(2), 0, dp(2), 0)
@@ -180,14 +166,15 @@ else:
             refreshSuggestions(); return root
         }
 """
-s = s[:start] + toolbar + s[end:]
-s = s.replace('textSize = 15f; isAllCaps = false; setPadding(0, 0, 0, 0)\n                        setTextColor(Color.rgb(55, 42, 57)); background = rounded(Color.WHITE)', 'textSize = 13f; isAllCaps = false; setPadding(0, 0, 0, 0)\n                        setTextColor(Color.WHITE); background = rounded(0xFF343A46.toInt())')
-s = s.replace('LinearLayout.LayoutParams(0, dp(47), 1f)', 'LinearLayout.LayoutParams(0, dp(40), 1f)')
-s = s.replace('textSize = 12f; isAllCaps = false; background = rounded(Color.WHITE)', 'textSize = 10f; isAllCaps = false; setTextColor(Color.WHITE); background = rounded(0xFF343A46.toInt())')
-s = s.replace('LinearLayout.LayoutParams(0, dp(42), 1f)', 'LinearLayout.LayoutParams(0, dp(36), 1f)')
-s = s.replace('text = label; textSize = 15f; isAllCaps = false; background = rounded(Color.WHITE)', 'text = label; textSize = 12f; isAllCaps = false; setTextColor(Color.WHITE); background = rounded(0xFF343A46.toInt())')
-s = s.replace('LinearLayout.LayoutParams(0, dp(53), 1f)', 'LinearLayout.LayoutParams(0, dp(45), 1f)')
-s = s.replace('setTextColor(Color.rgb(92,45,80))', 'setTextColor(0xFFE7EAF0.toInt())')
-s = s.replace('private fun rounded(color: Int) = GradientDrawable().apply { setColor(color); cornerRadius = dp(9).toFloat(); setStroke(dp(1), 0xFFD8C9D7.toInt()) }', 'private fun rounded(color: Int) = GradientDrawable().apply { setColor(color); cornerRadius = dp(8).toFloat(); setStroke(dp(1), 0xFF505968.toInt()) }')
-s = s.replace('val top = dp(40) + dp(29)', 'val top = dp(34) + dp(36)')
+mode_anchor = '        val mode = Button(this).apply {'
+qwertz_anchor = '        if (qwertzMode) {'
+if mode_anchor in s:
+    start = s.index(mode_anchor)
+    end = s.index(qwertz_anchor, start)
+    s = s[:start] + toolbar + s[end:]
+elif qwertz_anchor in s:
+    # The source has a newer toolbar layout; insert before the existing key-layout branch.
+    s = s.replace(qwertz_anchor, toolbar + qwertz_anchor, 1)
+else:
+    raise SystemExit('Kein passender Einfügepunkt für die MikaT9-Werkzeugleiste gefunden; Quelldatei bleibt unverändert.')
 p.write_text(s)
