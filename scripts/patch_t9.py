@@ -161,10 +161,14 @@ toolbar = """        val toolbar = LinearLayout(this).apply { orientation = Line
             root.addView(tabs)
             val koelsch = setOf("alaaf","oeskerche","fastelovend","zoch","jeck","kamelle","strüßjer","bützje","köbes","pänz","hätz","fründe","jode","morje","ovend","fööss","veedel","joot","tünnes","schäl","ävv er".replace(" ",""))
             val dictWords = (words + commonWords + usage.getStringSet("personal_words", emptySet()).orEmpty()).distinct().filter { (it.lowercase() in koelsch) == koelschMode }
+            val dictionaryScroll = android.widget.ScrollView(this)
+            val dictionaryList = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
             dictWords.forEach { word ->
                 val t=TextView(this).apply { text=word; textSize=18f; setTextColor(0xFFE7EAF0.toInt()); setPadding(dp(16),dp(6),dp(16),dp(6)); setOnClickListener { currentInputConnection?.commitText(word,1) } }
-                root.addView(t,LinearLayout.LayoutParams(-1,dp(40)))
+                dictionaryList.addView(t,LinearLayout.LayoutParams(-1,dp(40)))
             }
+            dictionaryScroll.addView(dictionaryList)
+            root.addView(dictionaryScroll,LinearLayout.LayoutParams(-1,0,1f))
             refreshSuggestions(); return root
         }
         if (qwertzMode) {
