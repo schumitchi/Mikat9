@@ -117,7 +117,7 @@ if "private fun editDistance(" not in s:
 p.write_text(s)
 
 
-// --- MikaT9 compact dark toolbar, emoji picker and dictionary panel ---
+# --- MikaT9 compact dark toolbar, emoji picker and dictionary panel ---
 s = p.read_text()
 s = s.replace('    private var qwertzMode = true\n', '    private var qwertzMode = false\n    private var showEmoji = false\n    private var showDictionary = false\n    private var koelschMode = false\n')
 s = s.replace('setBackgroundColor(Color.rgb(238, 232, 239))', 'setBackgroundColor(Color.rgb(20, 23, 29))')
