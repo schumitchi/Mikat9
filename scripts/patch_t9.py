@@ -166,6 +166,8 @@ toolbar = """        val toolbar = LinearLayout(this).apply { orientation = Line
             refreshSuggestions(); return root
         }
 """
+print('--- MIKAT9 SOURCE FOR PATCH DIAGNOSTIC ---')
+print(s)
 mode_anchor = '        val mode = Button(this).apply {'
 qwertz_anchor = '        if (qwertzMode) {'
 if mode_anchor in s:
