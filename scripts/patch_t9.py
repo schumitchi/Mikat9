@@ -115,3 +115,67 @@ marker = "    private fun candidates(): List<String> {"
 if "private fun editDistance(" not in s:
     s = s.replace(marker, helper + marker, 1)
 p.write_text(s)
+
+
+// --- MikaT9 compact dark toolbar, emoji picker and dictionary panel ---
+s = p.read_text()
+s = s.replace('    private var qwertzMode = true\n', '    private var qwertzMode = false\n    private var showEmoji = false\n    private var showDictionary = false\n    private var koelschMode = false\n')
+s = s.replace('setBackgroundColor(Color.rgb(238, 232, 239))', 'setBackgroundColor(Color.rgb(20, 23, 29))')
+s = s.replace('LinearLayout.LayoutParams(-1, dp(40))', 'LinearLayout.LayoutParams(-1, dp(34))', 1)
+start = s.index('        val mode = Button(this).apply {')
+end = s.index('        if (qwertzMode) {', start)
+toolbar = """        val toolbar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        fun tool(label: String, active: Boolean = false, action: () -> Unit) {
+            val b = Button(this).apply {
+                text = label; textSize = 10f; isAllCaps = false; setPadding(dp(2), 0, dp(2), 0)
+                setTextColor(Color.WHITE); background = rounded(if (active) 0xFF087F8C.toInt() else 0xFF343A46.toInt())
+                setOnClickListener { action() }
+            }
+            toolbar.addView(b, LinearLayout.LayoutParams(0, dp(32), 1f).apply { setMargins(dp(2), dp(2), dp(2), dp(2)) })
+        }
+        tool("T9", !qwertzMode && !showEmoji && !showDictionary) { qwertzMode=false; showEmoji=false; showDictionary=false; digits=""; setInputView(onCreateInputView()) }
+        tool("QWERTZ", qwertzMode) { qwertzMode=true; showEmoji=false; showDictionary=false; digits=""; setInputView(onCreateInputView()) }
+        tool("😊", showEmoji) { showEmoji=!showEmoji; showDictionary=false; setInputView(onCreateInputView()) }
+        tool("📖 Wörter", showDictionary) { showDictionary=!showDictionary; showEmoji=false; setInputView(onCreateInputView()) }
+        root.addView(toolbar, LinearLayout.LayoutParams(-1, dp(36)))
+        if (showEmoji) {
+            val emojiRows = listOf("😀 😃 😄 😁 😆 😊 🙂 🙃 😉 😍", "😘 😗 😙 😚 😋 😛 😜 🤗 🤔 🤣", "❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💕 💖", "👍 👎 👏 🙏 💪 🎉 🎊 🥳 🌹 ☀️")
+            emojiRows.forEach { row ->
+                val line = LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER }
+                row.split(" ").forEach { emoji ->
+                    val b=Button(this).apply { text=emoji; textSize=19f; isAllCaps=false; setPadding(0,0,0,0); background=rounded(0xFF343A46.toInt()); setTextColor(Color.WHITE); setOnClickListener { currentInputConnection?.commitText(emoji,1) } }
+                    line.addView(b, LinearLayout.LayoutParams(0,dp(38),1f).apply { setMargins(dp(1),dp(1),dp(1),dp(1)) })
+                }
+                root.addView(line)
+            }
+            refreshSuggestions(); return root
+        }
+        if (showDictionary) {
+            val title = TextView(this).apply { text=if (koelschMode) "Kölsch-Wörterbuch" else "Deutsches Wörterbuch"; textSize=16f; gravity=Gravity.CENTER; setTextColor(Color.WHITE) }
+            root.addView(title, LinearLayout.LayoutParams(-1,dp(32)))
+            val tabs=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
+            listOf("Deutsch","Kölsch").forEachIndexed { i, label ->
+                val b=Button(this).apply { text=label; textSize=11f; isAllCaps=false; setTextColor(Color.WHITE); background=rounded(if ((i==1)==koelschMode) 0xFF087F8C.toInt() else 0xFF343A46.toInt()); setOnClickListener { koelschMode=i==1; setInputView(onCreateInputView()) } }
+                tabs.addView(b,LinearLayout.LayoutParams(0,dp(34),1f).apply { setMargins(dp(2),dp(2),dp(2),dp(2)) })
+            }
+            root.addView(tabs)
+            val koelsch = setOf("alaaf","oeskerche","fastelovend","zoch","jeck","kamelle","strüßjer","bützje","köbes","pänz","hätz","fründe","jode","morje","ovend","fööss","veedel","joot","tünnes","schäl","ävv er".replace(" ",""))
+            val dictWords = (words + commonWords + usage.getStringSet("personal_words", emptySet()).orEmpty()).distinct().filter { (it.lowercase() in koelsch) == koelschMode }
+            dictWords.take(28).forEach { word ->
+                val t=TextView(this).apply { text=word; textSize=14f; setTextColor(0xFFE7EAF0.toInt()); setPadding(dp(12),dp(3),dp(12),dp(3)); setOnClickListener { currentInputConnection?.commitText(word,1) } }
+                root.addView(t,LinearLayout.LayoutParams(-1,dp(26)))
+            }
+            refreshSuggestions(); return root
+        }
+"""
+s = s[:start] + toolbar + s[end:]
+s = s.replace('textSize = 15f; isAllCaps = false; setPadding(0, 0, 0, 0)\n                        setTextColor(Color.rgb(55, 42, 57)); background = rounded(Color.WHITE)', 'textSize = 13f; isAllCaps = false; setPadding(0, 0, 0, 0)\n                        setTextColor(Color.WHITE); background = rounded(0xFF343A46.toInt())')
+s = s.replace('LinearLayout.LayoutParams(0, dp(47), 1f)', 'LinearLayout.LayoutParams(0, dp(40), 1f)')
+s = s.replace('textSize = 12f; isAllCaps = false; background = rounded(Color.WHITE)', 'textSize = 10f; isAllCaps = false; setTextColor(Color.WHITE); background = rounded(0xFF343A46.toInt())')
+s = s.replace('LinearLayout.LayoutParams(0, dp(42), 1f)', 'LinearLayout.LayoutParams(0, dp(36), 1f)')
+s = s.replace('text = label; textSize = 15f; isAllCaps = false; background = rounded(Color.WHITE)', 'text = label; textSize = 12f; isAllCaps = false; setTextColor(Color.WHITE); background = rounded(0xFF343A46.toInt())')
+s = s.replace('LinearLayout.LayoutParams(0, dp(53), 1f)', 'LinearLayout.LayoutParams(0, dp(45), 1f)')
+s = s.replace('setTextColor(Color.rgb(92,45,80))', 'setTextColor(0xFFE7EAF0.toInt())')
+s = s.replace('private fun rounded(color: Int) = GradientDrawable().apply { setColor(color); cornerRadius = dp(9).toFloat(); setStroke(dp(1), 0xFFD8C9D7.toInt()) }', 'private fun rounded(color: Int) = GradientDrawable().apply { setColor(color); cornerRadius = dp(8).toFloat(); setStroke(dp(1), 0xFF505968.toInt()) }')
+s = s.replace('val top = dp(40) + dp(29)', 'val top = dp(34) + dp(36)')
+p.write_text(s)
