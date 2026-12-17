@@ -119,7 +119,7 @@ p.write_text(s)
 
 # --- MikaT9 compact dark toolbar, emoji picker and dictionary panel ---
 s = p.read_text()
-s = s.replace('    private var shift = true\n', '    private var shift = true\n    private var qwertzMode = false\n    private var showEmoji = false\n    private var showDictionary = false\n    private var koelschMode = false\n')
+s = s.replace('    private var shift = true\n', '    private var shift = true\n    private var qwertzMode = false\n    private var showEmoji = false\n    private var showDictionary = false\n    private var koelschMode = false\n    private var qwertzTyped = ""\n')
 s = s.replace('setBackgroundColor(Color.rgb(238, 232, 239))', 'setBackgroundColor(Color.rgb(20, 23, 29))')
 s = s.replace('setTextColor(Color.rgb(55, 42, 57))', 'setTextColor(Color.WHITE)')
 s = s.replace('rounded(if (key == "0") 0xFFFFFDFE.toInt() else 0xFFFFFFFF.toInt())', 'rounded(if (key == "0") 0xFF087F8C.toInt() else 0xFF343A46.toInt())')
@@ -161,9 +161,9 @@ toolbar = """        val toolbar = LinearLayout(this).apply { orientation = Line
             root.addView(tabs)
             val koelsch = setOf("alaaf","oeskerche","fastelovend","zoch","jeck","kamelle","strüßjer","bützje","köbes","pänz","hätz","fründe","jode","morje","ovend","fööss","veedel","joot","tünnes","schäl","ävv er".replace(" ",""))
             val dictWords = (words + commonWords + usage.getStringSet("personal_words", emptySet()).orEmpty()).distinct().filter { (it.lowercase() in koelsch) == koelschMode }
-            dictWords.take(28).forEach { word ->
-                val t=TextView(this).apply { text=word; textSize=14f; setTextColor(0xFFE7EAF0.toInt()); setPadding(dp(12),dp(3),dp(12),dp(3)); setOnClickListener { currentInputConnection?.commitText(word,1) } }
-                root.addView(t,LinearLayout.LayoutParams(-1,dp(26)))
+            dictWords.forEach { word ->
+                val t=TextView(this).apply { text=word; textSize=18f; setTextColor(0xFFE7EAF0.toInt()); setPadding(dp(16),dp(6),dp(16),dp(6)); setOnClickListener { currentInputConnection?.commitText(word,1) } }
+                root.addView(t,LinearLayout.LayoutParams(-1,dp(40)))
             }
             refreshSuggestions(); return root
         }
@@ -172,7 +172,7 @@ toolbar = """        val toolbar = LinearLayout(this).apply { orientation = Line
             keyRows.forEach { row ->
                 val line = LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
                 row.split(" ").forEach { key ->
-                    val b=Button(this).apply { text=key; textSize=if (key.length>1) 13f else 17f; isAllCaps=false; setPadding(0,0,0,0); setTextColor(Color.WHITE); background=rounded(0xFF343A46.toInt()); setOnClickListener { when(key) { "⇧" -> shift=!shift; "⌫" -> currentInputConnection?.deleteSurroundingText(1,0); "␣" -> currentInputConnection?.commitText(" ",1); "↵" -> currentInputConnection?.sendKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_ENTER)); else -> currentInputConnection?.commitText(if(shift) key else key.lowercase(),1) }; refreshSuggestions() } }
+                    val b=Button(this).apply { text=key; textSize=if (key.length>1) 13f else 17f; isAllCaps=false; setPadding(0,0,0,0); setTextColor(Color.WHITE); background=rounded(0xFF343A46.toInt()); setOnClickListener { when(key) { "⇧" -> shift=!shift; "⌫" -> { if(qwertzTyped.isNotEmpty()) qwertzTyped=qwertzTyped.dropLast(1); currentInputConnection?.deleteSurroundingText(1,0) }; "␣" -> { currentInputConnection?.commitText(" ",1); qwertzTyped="" }; "↵" -> { currentInputConnection?.sendKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_ENTER)); qwertzTyped="" }; else -> { val typed=if(shift) key else key.lowercase(); currentInputConnection?.commitText(typed,1); qwertzTyped += typed.lowercase(); shift=false } }; refreshSuggestions() } }
                     line.addView(b,LinearLayout.LayoutParams(0,dp(43),1f).apply { setMargins(dp(2),dp(2),dp(2),dp(2)) })
                 }
                 root.addView(line)
@@ -195,4 +195,32 @@ else:
     if rows_anchor not in s:
         raise SystemExit('T9-Tastenbereich nicht gefunden; Quelldatei bleibt unverändert.')
     s = s.replace(rows_anchor, toolbar + rows_anchor, 1)
+
+# QWERTZ word suggestions: match the currently typed prefix from the dictionary.
+refresh_anchor = '    private fun refreshSuggestions() {'
+refresh_code = '''    private fun refreshSuggestions() {
+        if (qwertzMode && qwertzTyped.isNotEmpty()) {
+            val prefix = qwertzTyped.lowercase()
+            val matches = (words + commonWords + usage.getStringSet("personal_words", emptySet()).orEmpty())
+                .filter { it.startsWith(prefix, ignoreCase = true) && it.isNotBlank() }
+                .distinct()
+                .sortedWith(compareBy<String> { -usage.getInt("freq_${it.lowercase()}", 0) }.thenBy { it.length })
+                .take(5)
+            suggestions.removeAllViews()
+            if (matches.isEmpty()) addSuggestion("Kein Wort") { }
+            else matches.forEach { word ->
+                addSuggestion(word) {
+                    currentInputConnection?.deleteSurroundingText(qwertzTyped.length, 0)
+                    currentInputConnection?.commitText(word, 1)
+                    qwertzTyped = ""
+                    refreshSuggestions()
+                }
+            }
+            return
+        }'''
+if refresh_anchor not in s:
+    raise SystemExit("Vorschlagsfunktion nicht gefunden; Quelldatei bleibt unverändert.")
+s = s.replace(refresh_anchor, refresh_code, 1)
+# Keep the keyboard content clear of Android's bottom navigation area.
+s = s.replace('setPadding(7, 7, 7, 10)', 'setPadding(7, 7, 7, dp(30))')
 p.write_text(s)
