@@ -154,7 +154,7 @@ toolbar = """        val toolbar = LinearLayout(this).apply { orientation = Line
             emojiRows.forEach { row ->
                 val line = LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER }
                 row.split(" ").forEach { emoji ->
-                    val b=Button(this).apply { text=emoji; textSize=19f; isAllCaps=false; setPadding(0,0,0,0); background=rounded(0xFF343A46.toInt()); setTextColor(Color.WHITE); setOnClickListener { currentInputConnection?.commitText(emoji,1) } }
+                    val b=Button(this).apply { text=emoji; contentDescription="Emoji $emoji"; textSize=21f; isAllCaps=false; isClickable=true; isFocusable=false; minHeight=dp(44); setPadding(0,0,0,0); background=rounded(0xFF343A46.toInt()); setTextColor(Color.WHITE); setOnClickListener { currentInputConnection?.commitText(emoji,1); requestShowSelf(0) } }
                     line.addView(b, LinearLayout.LayoutParams(0,dp(38),1f).apply { setMargins(dp(1),dp(1),dp(1),dp(1)) })
                 }
                 root.addView(line)
@@ -175,7 +175,7 @@ toolbar = """        val toolbar = LinearLayout(this).apply { orientation = Line
             val dictionaryScroll = android.widget.ScrollView(this)
             val dictionaryList = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
             dictWords.forEach { word ->
-                val t=TextView(this).apply { text=word; textSize=18f; setTextColor(0xFFE7EAF0.toInt()); setPadding(dp(16),dp(6),dp(16),dp(6)); setOnClickListener { currentInputConnection?.commitText(word,1) } }
+                val t=Button(this).apply { text=word; textSize=17f; gravity=android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL; isAllCaps=false; isClickable=true; isFocusable=false; setTextColor(0xFFE7EAF0.toInt()); background=rounded(0xFF343A46.toInt()); setPadding(dp(16),dp(4),dp(16),dp(4)); setOnClickListener { currentInputConnection?.commitText(word,1); requestShowSelf(0) } }
                 dictionaryList.addView(t,LinearLayout.LayoutParams(-1,dp(40)))
             }
             dictionaryScroll.addView(dictionaryList)
@@ -237,5 +237,5 @@ if refresh_anchor not in s:
     raise SystemExit("Vorschlagsfunktion nicht gefunden; Quelldatei bleibt unverändert.")
 s = s.replace(refresh_anchor, refresh_code, 1)
 # Keep the keyboard content clear of Android's bottom navigation area.
-s = s.replace('setPadding(7, 7, 7, 10)', 'setPadding(7, 7, 7, dp(30))')
+s = s.replace('setPadding(7, 7, 7, 10)', 'setPadding(7, 7, 7, dp(56))')
 p.write_text(s)
