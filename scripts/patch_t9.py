@@ -122,9 +122,21 @@ s = p.read_text()
 s = s.replace('    private var qwertzMode = true\n', '    private var qwertzMode = false\n    private var showEmoji = false\n    private var showDictionary = false\n    private var koelschMode = false\n')
 s = s.replace('setBackgroundColor(Color.rgb(238, 232, 239))', 'setBackgroundColor(Color.rgb(20, 23, 29))')
 s = s.replace('LinearLayout.LayoutParams(-1, dp(40))', 'LinearLayout.LayoutParams(-1, dp(34))', 1)
-start = s.index('        val mode = Button(this).apply {')
-end = s.index('        if (qwertzMode) {', start)
-toolbar = """        val toolbar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+mode_anchor = '        val mode = Button(this).apply {'
+qwertz_anchor = '        if (qwertzMode) {'
+if mode_anchor in s:
+    start = s.index(mode_anchor)
+    end = s.index(qwertz_anchor, start)
+    s = s[:start] + toolbar + s[end:]
+elif qwertz_anchor in s:
+    # The project source has a newer toolbar layout; insert the MikaT9 toolbar
+    # immediately before the existing QWERTZ/T9 key-layout branch.
+    s = s.replace(qwertz_anchor, toolbar + qwertz_anchor, 1)
+else:
+    raise SystemExit('Kein passender Einfügepunkt für die MikaT9-Werkzeugleiste gefunden; Quelldatei bleibt unverändert.')
+
+# Continue with compact key styling and dictionary/emoji UI adjustments.
+#"""        val toolbar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
         fun tool(label: String, active: Boolean = false, action: () -> Unit) {
             val b = Button(this).apply {
                 text = label; textSize = 10f; isAllCaps = false; setPadding(dp(2), 0, dp(2), 0)
