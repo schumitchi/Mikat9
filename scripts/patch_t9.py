@@ -21,13 +21,28 @@ replacement = """    private fun candidates(): List<String> {
             }
                 .thenBy { word -> editDistance(digits, encoded[word].orEmpty().take(digits.length)) }
                 .thenBy { word -> if (word.length == digits.length) 0 else 1 }
-                .thenByDescending { word -> usage.getInt("freq_\u0024{word.lowercase()}", 0) }
+                .thenByDescending { word -> usage.getInt("freq_${word.lowercase()}", 0) }
                 .thenBy { word -> commonRank(word) }
                 .thenBy { word -> word.length }
         ).take(5)
     }
 """
 s = s[:start] + replacement + s[end:]
+
+# Never show the raw digit sequence as a word suggestion when no dictionary match exists.
+old = '''        if (found.isEmpty()) {
+            addSuggestion(digits) { commitWord(digits) }
+        } else {
+            found.forEach { word -> addSuggestion(if (shift) word.replaceFirstChar { it.uppercase() } else word) { commitWord(word) } }
+        }'''
+new = '''        if (found.isEmpty()) {
+            addSuggestion("Kein Wort") { }
+        } else {
+            found.forEach { word -> addSuggestion(if (shift) word.replaceFirstChar { it.uppercase() } else word) { commitWord(word) } }
+        }'''
+if old not in s:
+    raise SystemExit("Vorschlagsbereich nicht gefunden; Quelldatei unverändert.")
+s = s.replace(old, new, 1)
 
 helper = """    private fun editDistance(a: String, b: String): Int {
         if (a == b) return 0
