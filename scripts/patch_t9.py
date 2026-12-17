@@ -42,6 +42,7 @@ auf an aus bei mit nach von zu zum zur im ins am ans beim vom fürs über unter 
 bitte danke entschuldigung sorry gern gerne vielleicht hoffentlich natürlich wirklich bestimmt
 fertig klappt funktioniert funktioniert nicht geht gehts geht es stimmt passt fehlt kommt schon
 
+Alaaf Oeskerche Oeskerchelaaf Fastelovend Fasteloven Fastelovends Karneval Karnevalszug Zoch Dreigestirn Prinz Bauer Jungfrau Jeck Jecke Jecken Narren Narrenzunft Sitzung Kostüm Kamelle Strüßjer Bützje Bützche Fööss Pänz Panz kölsch Kölsche Kölscher Kölsches Kölscheland Köbes Halve Hahn Himmel un Ääd Ääd Äädäppel Äädäppelschloot Ävver wat wells de maache wat fott es es fott et kütt wie et kütt Et hätt noch immer jot jejange Jode Dach Jode Morje Jode Ovend Do bes jeck Dat es prima Isch han dich jään mer losse de Dom in Kölle Kölle Alaaf Oeskerche Alaaf Öööös Kirche Alaaf Mädche Jung Kall Tünnes Schäl Trömmelche Veedel Hätz Hätzje Fründe Fründin Fründschaft Minsch Lück Jlöck Jlöckwunsch schönste herrlich fiere fiere feiern schun widder wat wor dat schön loss mer fiere loss jonn mer jonn janz joot joot jootes jooten
 """.split()
 common_decl = '    private val commonWords = """' + " ".join(dict.fromkeys(common_words)) + '""".split(" ")\n\n'
 s = s.replace("    private val words = listOf(", common_decl + "    private val words = listOf(", 1)
