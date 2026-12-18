@@ -238,4 +238,22 @@ if refresh_anchor not in s:
 s = s.replace(refresh_anchor, refresh_code, 1)
 # Keep the keyboard content clear of Android's bottom navigation area.
 s = s.replace('setPadding(7, 7, 7, 10)', 'setPadding(7, 7, 7, dp(56))')
+
+# Improve contrast for the word preview and make T9 punctuation individually selectable.
+s = s.replace('import android.widget.TextView\\n', 'import android.widget.TextView\\nimport android.widget.PopupMenu\\n')
+s = s.replace('setTextColor(Color.rgb(92,45,80))', 'setTextColor(Color.WHITE)')
+s = s.replace('setTextColor(Color.rgb(55,42,57))', 'setTextColor(Color.WHITE)')
+s = s.replace('setOnClickListener { handleT9(key) }', '''setOnClickListener {
+                            if (key == "1") {
+                                PopupMenu(this@MikaT9Service, b).apply {
+                                    listOf(".", ",", "?", "!").forEach { symbol ->
+                                        menu.add(symbol).setOnMenuItemClickListener {
+                                            currentInputConnection?.commitText(symbol, 1)
+                                            true
+                                        }
+                                    }
+                                    show()
+                                }
+                            } else handleT9(key)
+                        }''')
 p.write_text(s)
