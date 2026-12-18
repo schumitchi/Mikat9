@@ -63,7 +63,7 @@ end = s.index("\n    private fun refreshSuggestions()", start)
 
 replacement = """    private fun candidates(): List<String> {
         if (digits.isEmpty()) return emptyList()
-        val all = (words + usage.getStringSet("personal_words", emptySet()).orEmpty())
+        val all = (words + commonWords + usage.getStringSet("personal_words", emptySet()).orEmpty())
             .filter { w -> w.isNotBlank() && w.all { it.isLetter() } }.distinct()
         val encoded = all.associateWith { word -> word.map { encode(it) }.joinToString("") }
         val exact = encoded.filterValues { it.startsWith(digits) }.keys
