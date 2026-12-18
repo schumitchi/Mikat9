@@ -32,7 +32,7 @@ problem hilfe frage antwort idee plan termin treffen besuch arbeit pause feier g
 gesund krank schmerz müde wach schlafen aufstehen sitzen stehen liegen gehen kommen bleiben
 groß klein lang kurz hoch niedrig alt jung neu schnell langsam leicht schwer warm kalt heiß kühl
 rot blau grün gelb weiß schwarz grau braun bunt schön hässlich sauber dreckig voll leer
-viel viele mehr weniger genug wenig alle alles etwas nichts jemand niemand jeder jede jedes
+viel viele paar Paare paare Paar mehr weniger genug wenig alle alles etwas nichts jemand niemand jeder jede jedes
 erst zuerst dann danach vorher später zuletzt wieder noch schon gerade geradeaus vielleicht bestimmt
 links rechts oben unten vorne hinten innen außen neben zwischen über unter vor hinter
 ichs du es mir dir ihm ihr ihnen uns euch mein dein sein ihr unser euer
@@ -242,6 +242,9 @@ s = s.replace('setPadding(7, 7, 7, 10)', 'setPadding(7, 7, 7, dp(56))')
 # Improve contrast for the word preview and make T9 punctuation individually selectable.
 s = s.replace('import android.widget.TextView\n', 'import android.widget.TextView\nimport android.widget.PopupMenu\n')
 s = s.replace('setTextColor(Color.rgb(92,45,80))', 'setTextColor(Color.WHITE)')
+s = s.replace('setTextColor(Color.rgb(92, 45, 80))', 'setTextColor(Color.WHITE)')
+s = s.replace('setTextColor(Color.rgb(92,45,80))', 'setTextColor(Color.WHITE)')
+s = s.replace('setTextColor(Color.rgb(92, 45, 80))', 'setTextColor(Color.WHITE)')
 s = s.replace('setTextColor(Color.rgb(55,42,57))', 'setTextColor(Color.WHITE)')
 s = s.replace('setOnClickListener { handleT9(key) }', '''setOnClickListener {
                             if (key == "1") {
