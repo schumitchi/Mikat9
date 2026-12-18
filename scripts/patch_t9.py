@@ -240,7 +240,7 @@ s = s.replace(refresh_anchor, refresh_code, 1)
 s = s.replace('setPadding(7, 7, 7, 10)', 'setPadding(7, 7, 7, dp(56))')
 
 # Improve contrast for the word preview and make T9 punctuation individually selectable.
-s = s.replace('import android.widget.TextView\\n', 'import android.widget.TextView\\nimport android.widget.PopupMenu\\n')
+s = s.replace('import android.widget.TextView\n', 'import android.widget.TextView\nimport android.widget.PopupMenu\\n')
 s = s.replace('setTextColor(Color.rgb(92,45,80))', 'setTextColor(Color.WHITE)')
 s = s.replace('setTextColor(Color.rgb(55,42,57))', 'setTextColor(Color.WHITE)')
 s = s.replace('setOnClickListener { handleT9(key) }', '''setOnClickListener {
